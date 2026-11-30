@@ -12,7 +12,7 @@ const sql = neon(process.env.DATABASE_URL);
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: "http://localhost:4000",
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
 );
@@ -90,7 +90,6 @@ app.post("/series", async (req, res) => {
   res.status(201).json(created);
 });
 
-// Зөвхөн өөрийн шоуг устгана
 app.delete("/series/:id", async (req, res) => {
   const { id } = req.params;
   const deleted = await sql`
