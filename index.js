@@ -7,14 +7,9 @@ import { clerkMiddleware, getAuth } from "@clerk/express";
 const app = express();
 const sql = neon(process.env.DATABASE_URL);
 
-const allowedOrigins = [
-  "http://localhost:3000",
-  process.env.FRONTEND_URL?.replace(/\/$/, ""),
-].filter(Boolean);
-
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
