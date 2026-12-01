@@ -9,18 +9,6 @@ import os from "os";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 
 const app = express();
-app.use(
-  cors({
-    origin: true, // эсвэл ["https://tanii-frontend.vercel.app", "http://localhost:3000"]
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  }),
-);
-app.options("*", cors());
-
-app.use(express.json());
-app.use(clerkMiddleware());
 const sql = neon(process.env.DATABASE_URL);
 
 const allowedOrigins = [
@@ -35,7 +23,7 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, true);
+      return callback(null, true); // шаардлагатай бол хатуу шүүж болно
     },
     allowedHeaders: ["Content-Type", "Authorization"],
   }),
@@ -55,6 +43,7 @@ function requireAuthUser(req, res, next) {
   next();
 }
 
+// Vercel дээр зөвхөн /tmp хавтас бичих боломжтой
 const uploadDir = process.env.VERCEL
   ? path.join(os.tmpdir(), "uploads")
   : path.join(process.cwd(), "uploads");
