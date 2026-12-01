@@ -1,20 +1,35 @@
 import express from "express";
 import { neon } from "@neondatabase/serverless";
 import "dotenv/config";
-import cors from "cors";
 import { clerkMiddleware, getAuth } from "@clerk/express";
 
 const app = express();
 const sql = neon(process.env.DATABASE_URL);
 
-app.use(
-  cors({
-    origin: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  }),
-);
+// CORS: хамгийн эхэнд. OPTIONS preflight-д шууд хариулна.
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", req.headers.origin || "*");
+  res.setHeader("Vary", "Origin");
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, OPTIONS",
+  );
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    req.headers["access-control-request-headers"] ||
+      "Content-Type, Authorization",
+  );
+  res.setHeader("Access-Control-Max-Age", "86400");
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+});
+
 app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({ ok: true, message: "Backend is running" });
+});
+
 app.use(clerkMiddleware());
 
 function requireAuthUser(req, res, next) {
@@ -23,10 +38,6 @@ function requireAuthUser(req, res, next) {
   req.userId = userId;
   next();
 }
-
-app.get("/", (req, res) => {
-  res.json({ ok: true, message: "Backend is running" });
-});
 
 app.use("/series", requireAuthUser);
 app.use("/profile", requireAuthUser);
@@ -104,6 +115,12 @@ app.get("/profile", async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "Failed to load profiles" });
   }
+});
+
+// Алдаа гарсан ч CORS header-тэй JSON буцаана
+app.use((err, req, res, next) => {
+  console.error(err);
+  res.status(err.status || 500).json({ error: err.message || "Server error" });
 });
 
 if (!process.env.VERCEL) {
